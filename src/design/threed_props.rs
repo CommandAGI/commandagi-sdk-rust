@@ -101,6 +101,7 @@ pub const THREED_FEATURES: &[&str] = &[
     "sheetFlange",
     "sheetHem",
     "sheetFold",
+    "sheetForm",
     "unfold",
     "sheetRefold",
     "frameMember",
@@ -177,6 +178,7 @@ pub const THREED_PROPS: &[(&str, &str)] = &[
     ("sheetFlange", "SheetFlangeProps"),
     ("sheetHem", "SheetHemProps"),
     ("sheetFold", "SheetFoldProps"),
+    ("sheetForm", "SheetFormProps"),
     ("unfold", "UnfoldProps"),
     ("sheetRefold", "SheetRefoldProps"),
     ("frameMember", "FrameMemberProps"),
@@ -4200,6 +4202,111 @@ impl SheetFoldProps {
     #[track_caller]
     pub fn el(self) -> El {
         let mut el = El::new("sheetFold");
+        if let Json::Obj(entries) = self.to_json() {
+            for (k, v) in entries {
+                el = el.with_attr(k, v);
+            }
+        }
+        el
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SheetFormKind {
+    /// `"bead"`
+    Bead,
+    /// `"louvre"`
+    Louvre,
+}
+
+impl ToJson for SheetFormKind {
+    fn to_json(&self) -> Json {
+        Json::from(match self {
+            SheetFormKind::Bead => "bead",
+            SheetFormKind::Louvre => "louvre",
+        })
+    }
+}
+
+/// A FORMED FEATURE pressed into a flat sheet along a line of a sketch drawn on its face: a `bead` (a rib: the sheet pushed out into a round-bottomed channel, closed at both ends, which stiffens a panel) or a `louvre` (a lanced vent: the sheet cut along the line and the half on one side pushed out into a hood, open on the line). Its section is a circular arc of chord `width` and height `depth`, the sheet's thickness kept along it; its ends are rounded. A press or a turret punch forms it while the sheet is flat, so it comes before the part's first bend, and the flat pattern carries it.
+#[derive(Clone, Debug)]
+pub struct SheetFormProps {
+    /// Its id: letters, digits, `_ . -`; later features and parameter bindings name it.
+    pub id: String,
+    /// Its name in the feature list (absent: its id).
+    pub name: Option<String>,
+    /// Bead or louvre.
+    /// Default: `"bead"`.
+    pub kind: Option<SheetFormKind>,
+    /// The sketch on the sheet's face whose line the form runs along; its plane's normal is the way it rises.
+    pub sketch: String,
+    /// The line of the sketch, by its id; the sketch's first line when omitted.
+    pub line: Option<String>,
+    /// The form's width across the line, at the face.
+    /// Unit: mm.
+    /// Default: `12`.
+    pub width: Option<f64>,
+    /// How far the form stands out of the face; more than the sheet's thickness.
+    /// Unit: mm.
+    /// Default: `4`.
+    pub depth: Option<f64>,
+    /// The sheet's thickness; the rules' when omitted.
+    /// Unit: mm.
+    pub thickness: Option<f64>,
+    /// Rise to the other side of the sketch's plane (the sheet's other face is then the sketch's).
+    pub reverse: Option<bool>,
+    /// A louvre's hood on the other side of the line.
+    pub flip: Option<bool>,
+    pub suppressed: Option<bool>,
+    /// THE BODY-STATE EDGE — the explicit form of what a timeline used to supply implicitly as "whatever came before".
+    pub consumes: Option<Vec<String>>,
+}
+
+impl ToJson for SheetFormProps {
+    fn to_json(&self) -> Json {
+        #[allow(unused_mut)]
+        let mut o = Json::obj();
+        o.set("id", self.id.to_json());
+        if let Some(v) = &self.name {
+            o.set("name", v.to_json());
+        }
+        if let Some(v) = &self.kind {
+            o.set("kind", v.to_json());
+        }
+        o.set("sketch", self.sketch.to_json());
+        if let Some(v) = &self.line {
+            o.set("line", v.to_json());
+        }
+        if let Some(v) = &self.width {
+            o.set("width", v.to_json());
+        }
+        if let Some(v) = &self.depth {
+            o.set("depth", v.to_json());
+        }
+        if let Some(v) = &self.thickness {
+            o.set("thickness", v.to_json());
+        }
+        if let Some(v) = &self.reverse {
+            o.set("reverse", v.to_json());
+        }
+        if let Some(v) = &self.flip {
+            o.set("flip", v.to_json());
+        }
+        if let Some(v) = &self.suppressed {
+            o.set("suppressed", v.to_json());
+        }
+        if let Some(v) = &self.consumes {
+            o.set("consumes", v.to_json());
+        }
+        o
+    }
+}
+
+impl SheetFormProps {
+    /// The `sheetForm` element of these fields, at the caller's line.
+    #[track_caller]
+    pub fn el(self) -> El {
+        let mut el = El::new("sheetForm");
         if let Json::Obj(entries) = self.to_json() {
             for (k, v) in entries {
                 el = el.with_attr(k, v);
