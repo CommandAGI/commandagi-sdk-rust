@@ -305,6 +305,41 @@ impl CommandAGI {
         Embodiments { client: self }
     }
 
+    /// Business & venture scorecard layer (executive view).
+    pub fn business(&self) -> crate::business::BusinessClient<'_> {
+        crate::business::BusinessClient { client: self }
+    }
+
+    /// Sensor Tower + PostHog++++ market, competitor, funnel, and session intelligence.
+    pub fn intelligence(&self) -> crate::business::IntelligenceClient<'_> {
+        crate::business::IntelligenceClient { client: self }
+    }
+
+    /// Provenance-tagged intelligence datasets.
+    pub fn datasets(&self) -> crate::business::DatasetsClient<'_> {
+        crate::business::DatasetsClient { client: self }
+    }
+
+    /// Unit economics and revenue analytics.
+    pub fn economics(&self) -> crate::business::EconomicsClient<'_> {
+        crate::business::EconomicsClient { client: self }
+    }
+
+    /// Business experiments evaluated in Revenue per Visitor (RPV) and annualized dollars.
+    pub fn experiments(&self) -> crate::business::ExperimentsClient<'_> {
+        crate::business::ExperimentsClient { client: self }
+    }
+
+    /// Closed-loop bounded business commands with spend limits, risk classes, approvals, and rollback plans.
+    pub fn commands(&self) -> crate::business::CommandsClient<'_> {
+        crate::business::CommandsClient { client: self }
+    }
+
+    /// Subordinated developer telemetry capture and business rollup layer.
+    pub fn telemetry(&self) -> crate::business::TelemetryClient<'_> {
+        crate::business::TelemetryClient { client: self }
+    }
+
     /// Open a live session on an embodiment that already exists: its frames, and typed control.
     pub fn session(&self, thread_id: &str, embodiment_id: &str) -> Session<'_> {
         Session { client: self, thread_id: thread_id.into(), embodiment_id: embodiment_id.into(), owns_thread: false, stopped: false }
